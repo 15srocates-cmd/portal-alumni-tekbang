@@ -3,7 +3,16 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD = "Alumni123!";
+const DEMO_PASSWORD = process.env.SEED_PASSWORD?.trim() || "Alumni123!";
+
+if (
+  process.env.NODE_ENV === "production" &&
+  !process.env.SEED_PASSWORD?.trim()
+) {
+  throw new Error(
+    "SEED_PASSWORD wajib diatur saat menjalankan seed di produksi.",
+  );
+}
 
 type PersonSeed = {
   name: string;

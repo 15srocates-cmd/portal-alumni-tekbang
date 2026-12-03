@@ -58,7 +58,7 @@ Tersedia setelah `npm run db:seed`. Semua akun memakai kata sandi **`Alumni123!`
 | Alumni | `nadia@tekbang.test` |
 | Alumni | `fajar@tekbang.test` |
 
-> Seed hanya untuk pengembangan. Jangan menjalankan seed di produksi dan ganti seluruh kata sandi demo sebelum aplikasi dipakai publik.
+> Seed hanya untuk pengembangan. Jangan menjalankan seed di produksi dan ganti seluruh kata sandi demo sebelum aplikasi dipakai publik. Untuk seed di server produksi, set `SEED_PASSWORD` agar kata sandi tidak memakai nilai default:
 
 ## Menjalankan di lokal
 
