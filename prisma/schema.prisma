@@ -1,0 +1,146 @@
+// Prisma schema for the Alumni Information System
+// Local development uses SQLite. For production on a VPS, switch the
+// datasource provider to "postgresql" (see README) and run migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  // ADMIN | PENGURUS | ALUMNI
+  role         String   @default("ALUMNI")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile       AlumniProfile?
+  news          News[]         @relation("NewsAuthor")
+  announcements Announcement[] @relation("AnnouncementAuthor")
+  rsvps         EventRsvp[]
+}
+
+model AlumniProfile {
+  id        String @id @default(cuid())
+  userId    String @unique
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  nim       String? @unique
+  angkatan  Int
+  jurusan   String
+  fakultas  String?
+  noHp      String?
+  alamat    String?
+  pekerjaan String?
+  perusahaan String?
+  jabatan   String?
+  linkedin  String?
+  bio       String?
+  photoUrl  String?
+  isPublic  Boolean @default(true)
+  // Status verifikasi oleh pengurus
+  verified   Boolean   @default(false)
+  verifiedAt DateTime?
+
+  tracerStudies TracerStudy[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model News {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  excerpt     String
+  content     String
+  coverImage  String?
+  // DRAFT | PUBLISHED
+  status      String    @default("DRAFT")
+  publishedAt DateTime?
+  authorId    String?
+  author      User?     @relation("NewsAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  description String
+  location    String
+  startAt     DateTime
+  endAt       DateTime?
+  coverImage  String?
+  // Kuota peserta; null berarti tidak dibatasi
+  quota       Int?
+  // DRAFT | PUBLISHED
+  status      String    @default("PUBLISHED")
+  rsvps       EventRsvp[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Announcement {
+  id       String @id @default(cuid())
+  title    String
+  slug     String @unique
+  company  String
+  location String
+  // Full-time | Kontrak | Magang | Freelance
+  type     String @default("Full-time")
+  salary   String?
+  contact  String
+  description String
+  // PENGURUS | ANGGOTA
+  source   String @default("ANGGOTA")
+  // DRAFT | PUBLISHED
+  status   String @default("PUBLISHED")
+
+  authorId   String?
+  author     User?   @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventRsvp {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+}
+
+model TracerStudy {
+  id               String        @id @default(cuid())
+  alumniProfileId  String        @unique
+  alumniProfile    AlumniProfile @relation(fields: [alumniProfileId], references: [id], onDelete: Cascade)
+
+  graduationYear   Int?
+  // Bekerja | Wiraswasta | Melanjutkan Studi | Mencari Kerja | Belum Bekerja
+  employmentStatus String
+  company          String?
+  position         String?
+  salaryRange      String?
+  // Months until first job after graduation
+  waitMonths       Int?
+  // Sangat Sesuai | Sesuai | Kurang Sesuai | Tidak Sesuai
+  fieldMatch       String?
+  feedback         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
