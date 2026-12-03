@@ -5,6 +5,8 @@ import { NewsCard } from "@/components/news-card";
 import { EventCard } from "@/components/event-card";
 import { AnnouncementCard } from "@/components/announcement-card";
 import { EmptyState } from "@/components/empty-state";
+import { GalleryGrid } from "@/components/gallery-grid";
+import { galleryPhotos } from "@/content/gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -306,6 +308,26 @@ export default async function HomePage() {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-700">
+              Dokumentasi
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Galeri aktivitas angkatan
+            </h2>
+          </div>
+          <Link
+            href="/galeri"
+            className="text-sm font-semibold text-brand-700 hover:underline"
+          >
+            Lihat seluruh galeri ({galleryPhotos.length} foto) →
+          </Link>
+        </div>
+        <GalleryGrid photos={galleryPhotos.slice(0, 6)} showFilters={false} />
       </section>
 
       <section className="px-4 pb-20 sm:px-6">

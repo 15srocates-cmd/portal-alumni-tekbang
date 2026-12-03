@@ -149,9 +149,14 @@ export default async function AlumniDetailPage({ params }: Props) {
                 { label: "Fakultas", value: profile.fakultas },
                 { label: "NIM", value: profile.nim },
                 { label: "Pekerjaan", value: profile.pekerjaan },
+                { label: "Bidang Kerja", value: profile.bidangKerja },
+                { label: "Pendidikan Terakhir", value: profile.pendidikanTerakhir },
                 { label: "Perusahaan", value: profile.perusahaan },
                 { label: "Jabatan", value: profile.jabatan },
                 { label: "Domisili", value: profile.alamat },
+                { label: "SKA / Sertifikasi", value: profile.ska },
+                { label: "Penguasaan Software", value: profile.penguasaanSoftware },
+                { label: "Keterangan", value: profile.keterangan },
               ]
                 .filter((item) => Boolean(item.value))
                 .map((item) => (
@@ -159,13 +164,63 @@ export default async function AlumniDetailPage({ params }: Props) {
                     <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
                       {item.label}
                     </dt>
-                    <dd className="mt-1 text-sm font-medium text-slate-800">
+                    <dd className="mt-1 whitespace-pre-line text-sm font-medium text-slate-800">
                       {item.value}
                     </dd>
                   </div>
                 ))}
             </dl>
+
+            {profile.portfolioUrl && (
+              <div className="mt-5 border-t border-slate-100 pt-4">
+                <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                  Portofolio
+                </dt>
+                <dd className="mt-1">
+                  <a
+                    href={
+                      profile.portfolioUrl.startsWith("http")
+                        ? profile.portfolioUrl
+                        : `https://${profile.portfolioUrl}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="break-all text-sm font-semibold text-brand-700 hover:underline"
+                  >
+                    {profile.portfolioUrl}
+                  </a>
+                </dd>
+              </div>
+            )}
           </section>
+
+          {(profile.pengalamanProyek || profile.pengalamanMengajar) && (
+            <section className={`${cardClass} p-6 space-y-5`}>
+              <h2 className="text-base font-semibold text-slate-900">
+                Pengalaman &amp; Portofolio
+              </h2>
+              {profile.pengalamanProyek && (
+                <div>
+                  <h3 className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                    Pengalaman Proyek / Lain-lain
+                  </h3>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                    {profile.pengalamanProyek}
+                  </p>
+                </div>
+              )}
+              {profile.pengalamanMengajar && (
+                <div>
+                  <h3 className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                    Pengalaman Mengajar
+                  </h3>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                    {profile.pengalamanMengajar}
+                  </p>
+                </div>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="space-y-4">
@@ -174,17 +229,30 @@ export default async function AlumniDetailPage({ params }: Props) {
 
             {canSeeContact ? (
               <ul className="mt-4 space-y-3 text-sm">
-                <li className="flex items-start gap-2.5">
-                  <span className="mt-0.5 text-slate-400" aria-hidden="true">
-                    ✉
-                  </span>
-                  <a
-                    href={`mailto:${profile.user.email}`}
-                    className="break-all font-medium text-brand-700 hover:underline"
-                  >
-                    {profile.user.email}
-                  </a>
-                </li>
+                {profile.claimed && !profile.user.email.endsWith("@unclaimed.tekbang.local") && (
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 text-slate-400" aria-hidden="true">
+                      ✉
+                    </span>
+                    <a
+                      href={`mailto:${profile.user.email}`}
+                      className="break-all font-medium text-brand-700 hover:underline"
+                    >
+                      {profile.user.email}
+                    </a>
+                  </li>
+                )}
+                {!profile.claimed && (
+                  <li className="rounded-lg bg-brand-50 p-3 text-xs text-slate-700">
+                    Profil ini hasil impor data alumni dan belum diklaim.{" "}
+                    <Link
+                      href="/register"
+                      className="font-semibold text-brand-700 hover:underline"
+                    >
+                      Klaim profil dengan NIM →
+                    </Link>
+                  </li>
+                )}
                 {profile.noHp && (
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 text-slate-400" aria-hidden="true">

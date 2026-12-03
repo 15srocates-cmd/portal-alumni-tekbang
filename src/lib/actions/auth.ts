@@ -36,7 +36,11 @@ export async function loginAction(
     where: { email: parsed.data.email.trim().toLowerCase() },
   });
 
-  if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+  if (
+    !user ||
+    user.passwordHash === "UNCLAIMED" ||
+    !(await bcrypt.compare(parsed.data.password, user.passwordHash))
+  ) {
     return { message: "Email atau kata sandi salah." };
   }
 
@@ -72,14 +76,23 @@ export async function registerAction(
     return { errors: { email: ["Email sudah terdaftar. Silakan masuk."] } };
   }
 
-  const nim = parsed.data.nim?.trim() || null;
+  const nim = parsed.data.nim?.trim().replace(/\s+/g, "") || null;
+  let unclaimedProfileId: string | null = null;
+  let unclaimedUserId: string | null = null;
+
   if (nim) {
     const existingNim = await prisma.alumniProfile.findUnique({
       where: { nim },
-      select: { id: true },
+      select: { id: true, userId: true, claimed: true },
     });
     if (existingNim) {
-      return { errors: { nim: ["NIM sudah terdaftar."] } };
+      if (existingNim.claimed) {
+        return {
+          errors: { nim: ["NIM sudah terdaftar dan diklaim. Silakan masuk."] },
+        };
+      }
+      unclaimedProfileId = existingNim.id;
+      unclaimedUserId = existingNim.userId;
     }
   }
 
@@ -87,22 +100,42 @@ export async function registerAction(
 
   let user;
   try {
-    user = await prisma.user.create({
-      data: {
-        name: parsed.data.name,
-        email,
-        passwordHash,
-        role: "ALUMNI",
-        profile: {
-          create: {
-            angkatan: parsed.data.angkatan,
-            jurusan: parsed.data.jurusan,
-            nim,
-            isPublic: true,
+    if (unclaimedProfileId && unclaimedUserId) {
+      // Klaim profil hasil impor tanpa menimpa data lama yang sudah ada
+      user = await prisma.user.update({
+        where: { id: unclaimedUserId },
+        data: {
+          name: parsed.data.name,
+          email,
+          passwordHash,
+          profile: {
+            update: {
+              angkatan: parsed.data.angkatan,
+              jurusan: parsed.data.jurusan,
+              claimed: true,
+            },
           },
         },
-      },
-    });
+      });
+    } else {
+      user = await prisma.user.create({
+        data: {
+          name: parsed.data.name,
+          email,
+          passwordHash,
+          role: "ALUMNI",
+          profile: {
+            create: {
+              angkatan: parsed.data.angkatan,
+              jurusan: parsed.data.jurusan,
+              nim,
+              isPublic: true,
+              claimed: true,
+            },
+          },
+        },
+      });
+    }
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -118,7 +151,7 @@ export async function registerAction(
   }
 
   await createSession(user);
-  redirect("/portal");
+  redirect(unclaimedProfileId ? "/portal/profil" : "/portal");
 }
 
 export async function logoutAction() {

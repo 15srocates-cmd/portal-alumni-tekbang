@@ -41,10 +41,20 @@ model AlumniProfile {
   pekerjaan String?
   perusahaan String?
   jabatan   String?
+  bidangKerja        String?
+  pendidikanTerakhir String?
+  pengalamanProyek   String?
+  pengalamanMengajar String?
+  ska                String?
+  penguasaanSoftware String?
+  keterangan         String?
+  portfolioUrl       String?
   linkedin  String?
   bio       String?
   photoUrl  String?
   isPublic  Boolean @default(true)
+  // False jika data hasil impor massal dan belum diklaim pemiliknya
+  claimed   Boolean @default(true)
   // Status verifikasi oleh pengurus
   verified   Boolean   @default(false)
   verifiedAt DateTime?

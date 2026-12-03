@@ -10,7 +10,6 @@ export async function proxy(request: NextRequest) {
 
   const isPortalRoute = pathname === "/portal" || pathname.startsWith("/portal/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
-  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   if ((isPortalRoute || isAdminRoute) && !session) {
     const loginUrl = new URL("/login", request.url);
@@ -20,11 +19,6 @@ export async function proxy(request: NextRequest) {
 
   if (isAdminRoute && session && !STAFF_ROLES.includes(session.role)) {
     return NextResponse.redirect(new URL("/portal", request.url));
-  }
-
-  if (isAuthPage && session) {
-    const destination = STAFF_ROLES.includes(session.role) ? "/admin" : "/portal";
-    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   return NextResponse.next();

@@ -10,6 +10,7 @@ const links = [
   { href: "/lowongan", label: "Lowongan" },
   { href: "/berita", label: "Berita" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/galeri", label: "Galeri" },
   { href: "/tentang", label: "Tentang" },
 ];
 
